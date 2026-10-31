@@ -84,7 +84,7 @@ class LoginView extends React.Component {
         }
 
         // Pass user data to parent component if a callback is provided
-        if (this.props.QUserFromChild) {
+        if (response.data.status.success && this.props.QUserFromChild) {
           this.props.QUserFromChild(response.data.user);
         }
       } else {
@@ -165,4 +165,4 @@ class LoginView extends React.Component {
   }
 }
 
-export default LoginView;
+export default LoginView;

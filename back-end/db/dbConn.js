@@ -1,70 +1,49 @@
-const mysql = require('mysql2');
+const mysql = require("mysql2")
 
-const conn = mysql.createConnection({
+const pool = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
-    password: process.env.DB_PASS, 
-    database: 'Qcodeigniter',
-  })
+    password: process.env.DB_PASS,
+    database: process.env.DB_DATABASE,
+    waitForConnections: true,
+    connectionLimit: 10
+})
 
- conn.connect((err) => {
-      if(err){
-          console.log("ERROR: " + err.message);
-          return;    
-      }
-      console.log('Connection established');
+const query = (sql, params = []) =>
+    new Promise((resolve, reject) => {
+        pool.query(sql, params, (err, res) => (err ? reject(err) : resolve(res)))
     })
 
+const dataPool = {}
 
-    let dataPool={}
-  
-dataPool.allNovice=()=>{
-  return new Promise ((resolve, reject)=>{
-    conn.query(`SELECT * FROM news`, (err,res)=>{
-      if(err){return reject(err)}
-      return resolve(res)
-    })
-  })
-}
+dataPool.allNovice = () => query("SELECT * FROM news")
 
-dataPool.oneNovica=(id)=>{
-  return new Promise ((resolve, reject)=>{
-    conn.query(`SELECT * FROM news WHERE id = ?`, id, (err,res)=>{
-      if(err){return reject(err)}
-      return resolve(res)
-    })
-  })
-}
+dataPool.oneNovica = (id) => query("SELECT * FROM news WHERE id = ?", [id])
 
-dataPool.creteNovica=(title,slug,text,file)=>{
-  return new Promise ((resolve, reject)=>{
-    conn.query(`INSERT INTO news (title,slug,text, file) VALUES (?,?,?,?)`, [title, slug, text, file], (err,res)=>{
-      if(err){return reject(err)}
-      return resolve(res)
-    })
-  })
-}
+dataPool.creteNovica = (title, slug, text, file) =>
+    query("INSERT INTO news (title, slug, text, file) VALUES (?, ?, ?, ?)", [title, slug, text, file])
 
-dataPool.AuthUser=(username)=>
-{
-  return new Promise ((resolve, reject)=>{
-    conn.query('SELECT * FROM user_login WHERE user_name = ?', username, (err,res, fields)=>{
-      if(err){return reject(err)}
-      return resolve(res)
-    })
-  })  
-	
-}
+dataPool.AuthUser = (username) =>
+    query("SELECT * FROM user_login WHERE user_name = ?", [username])
 
-dataPool.AddUser=(username,email,password)=>{
-  return new Promise ((resolve, reject)=>{
-    conn.query(`INSERT INTO user_login (user_name,user_email,user_password) VALUES (?,?,?)`, [username, email, password], (err,res)=>{
-      if(err){return reject(err)}
-      return resolve(res)
-    })
-  })
-}
+dataPool.AddUser = (username, email, passwordHash) =>
+    query("INSERT INTO user_login (user_name, user_email, user_password) VALUES (?, ?, ?)", [username, email, passwordHash])
 
+dataPool.allBooks = () => query("SELECT id, title FROM books ORDER BY title")
 
-module.exports = dataPool;
+dataPool.allReviews = () =>
+    query(`SELECT r.id, r.book_id, b.title, r.comment, r.rating, r.user_name AS user, r.created_at
+           FROM reviews r JOIN books b ON b.id = r.book_id
+           ORDER BY r.created_at DESC`)
 
+dataPool.oneReview = (id) => query("SELECT * FROM reviews WHERE id = ?", [id])
+
+dataPool.addReview = (bookId, userName, comment, rating) =>
+    query("INSERT INTO reviews (book_id, user_name, comment, rating) VALUES (?, ?, ?, ?)", [bookId, userName, comment, rating])
+
+dataPool.updateReview = (id, bookId, comment, rating) =>
+    query("UPDATE reviews SET book_id = ?, comment = ?, rating = ? WHERE id = ?", [bookId, comment, rating, id])
+
+dataPool.deleteReview = (id) => query("DELETE FROM reviews WHERE id = ?", [id])
+
+module.exports = dataPool

@@ -42,3 +42,7 @@
     transform: rotate(360deg); /* Ends the animation with a full 360-degree rotation */
   }
 }
+.navbar .btn-link {
+  color: inherit;
+  text-decoration: none;
+}

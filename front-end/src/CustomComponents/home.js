@@ -1,5 +1,4 @@
 import React from "react";
-import { API_URL } from "../Utils/Configuration"; // Import API URL for future use, though not currently used in this component
 
 class Home extends React.Component {
   constructor(props) {
@@ -44,4 +43,4 @@ class Home extends React.Component {
   }
 }
 
-export default Home;
+export default Home;

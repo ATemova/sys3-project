@@ -1,78 +1,60 @@
 const express = require("express")
-const users = express.Router();
-const DB = require('../db/dbConn.js')
+const bcrypt = require("bcryptjs")
+const DB = require("../db/dbConn.js")
 
-users.post('/login', async (req, res, next) => {
+const users = express.Router()
+
+const publicUser = (row) => ({
+    id: row.id,
+    user_name: row.user_name,
+    user_email: row.user_email
+})
+
+users.post("/login", async (req, res) => {
     try {
-        console.log(req.body);
-        const username = req.body.username;
-        const password = req.body.password;
-        if (username && password) {
-            const queryResult = await DB.AuthUser(username)
-            if (queryResult.length > 0) {
-                if (password === queryResult[0].user_password) {
-                    req.session.user = queryResult
-                    req.session.logged_in = true
-                    res.statusCode = 200;
-                    res.json({ user: queryResult[0], status: { success: true, msg: "Logged in" } })
-                } else {
-                    res.statusCode = 200;
-                    res.json({ user: null, status: { success: false, msg: "Username or password incorrect" } })
-                    console.log("INCORRECT PASSWORD")
-                }
-            } else {
-                res.statusCode = 200;
-                res.send({ user: null, status: { success: false, msg: "Username not registsred" } })
-            }
+        const { username, password } = req.body
+        if (!username || !password) {
+            return res.json({ user: null, status: { success: false, msg: "Input element missing" } })
         }
-        else {
-            res.statusCode = 200;
-            res.send({ logged: false, user: null, status: { success: false, msg: "Input element missing" } })
-            console.log("Please enter Username and Password!")
+        const rows = await DB.AuthUser(username)
+        const valid = rows.length > 0 && await bcrypt.compare(password, rows[0].user_password)
+        if (!valid) {
+            return res.json({ user: null, status: { success: false, msg: "Username or password incorrect" } })
         }
-        res.end();
+        const user = publicUser(rows[0])
+        req.session.user = user
+        req.session.logged_in = true
+        res.json({ user, status: { success: true, msg: "Logged in" } })
     } catch (err) {
-        console.log(err)
-        res.sendStatus(500)
-        next()
-    }
-});
-
-users.get('/session', async (req, res, next) => {
-    try {
-        res.json(req.session)
-    } catch (error) {
-        res.sendStatus(500)
+        console.error(err)
+        res.status(500).json({ user: null, status: { success: false, msg: "Server error" } })
     }
 })
 
-//Inserts a new user in our database id field are complete
-users.post('/register', async (req, res, next) => {
-    try {
-        const username = req.body.username
-        const password = req.body.password
-        const email = req.body.email
-        if (username && password && email) {
-            const queryResult = await DB.AddUser(username, email, password);
-            if (queryResult.affectedRows) {
-                res.statusCode = 200;
-                res.send({ status: { success: true, msg: "New user created" } })
-                console.log("New user added!!")
-            }
-        }
-        else {
-            res.statusCode = 200;
-            res.send({ status: { success: false, msg: "Input element missing" } })
-            console.log("A field is missing!")
-        }
-        res.end();
-    } catch (err) {
-        console.log(err)
-        res.statusCode = 500;
-        res.send({ status: { success: false, msg: err } })
-        next()
-    }
+users.get("/session", (req, res) => {
+    res.json({
+        logged_in: Boolean(req.session.logged_in),
+        user: req.session.user || null
+    })
+})
 
-});
+users.post("/register", async (req, res) => {
+    try {
+        const { username, password, email } = req.body
+        if (!username || !password || !email) {
+            return res.json({ status: { success: false, msg: "Input element missing" } })
+        }
+        const existing = await DB.AuthUser(username)
+        if (existing.length > 0) {
+            return res.json({ status: { success: false, msg: "Username already taken" } })
+        }
+        const hash = await bcrypt.hash(password, 10)
+        await DB.AddUser(username, email, hash)
+        res.json({ status: { success: true, msg: "New user created" } })
+    } catch (err) {
+        console.error(err)
+        res.status(500).json({ status: { success: false, msg: "Server error" } })
+    }
+})
 
 module.exports = users

@@ -84,7 +84,7 @@ class Rating extends Component {
           this.resetForm();
         })
         .catch(err => {
-          this.setState({ status: err.response.data });
+          this.setState({ status: (err.response && err.response.data) || { success: false, msg: "Request failed" } });
           console.error("Error updating comment:", err);
         });
     } else {
@@ -96,7 +96,7 @@ class Rating extends Component {
           this.resetForm();
         })
         .catch(err => {
-          this.setState({ status: err.response.data });
+          this.setState({ status: (err.response && err.response.data) || { success: false, msg: "Request failed" } });
           console.error("Error saving comment:", err);
         });
     }
@@ -108,10 +108,10 @@ class Rating extends Component {
     this.setState({
       comment: comment.comment,
       title: comment.title,
-      rating: comment.star,
+      rating: comment.rating,
       editMode: true,
       currentCommentId: comment.id,
-      boktorateid: comment.id
+      boktorateid: comment.book_id
     });
   };
 
@@ -119,17 +119,17 @@ class Rating extends Component {
   deleteComment = (commentId) => {
     axios.delete(`${API_URL}/reviews/${commentId}`)
       .then(res => {
-        console.log("Comment deleted:", res.data);
+        this.setState({ status: res.data });
         this.fetchComments();
       })
       .catch(err => {
-        console.error("Error deleting comment:", err);
+        this.setState({ status: (err.response && err.response.data) || { success: false, msg: "Request failed" } });
       });
   };
 
   // Resets the form to its initial state and refreshes the comments list
   resetForm = () => {
-    this.setState({ comment: "", title: "", rating: 0, editMode: false, currentCommentId: null });
+    this.setState({ comment: "", title: "", rating: 0, editMode: false, currentCommentId: null, boktorateid: 0 });
     this.fetchComments();
   };
 
@@ -148,7 +148,7 @@ class Rating extends Component {
               id="boktorateid"
               onChange={this.handleTitleChange}
               className="form-control"
-              value={this.state.title}
+              value={this.state.boktorateid || ""}
             >
               <option value="" disabled>Select a book</option>
               {bok.map((book, index) => (

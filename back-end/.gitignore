@@ -1,2 +1,6 @@
 node_modules
-uploads
+build
+uploads/*
+!uploads/.gitkeep
+.env
+*.DS_Store

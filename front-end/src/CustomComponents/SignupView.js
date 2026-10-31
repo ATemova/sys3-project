@@ -58,7 +58,7 @@ class SignupView extends React.Component {
       });
 
       // Check if the registration was successful
-      if (response.status === 200) {
+      if (response.data.status && response.data.status.success) {
         this.setState({
           status: {
             success: true,
@@ -72,21 +72,18 @@ class SignupView extends React.Component {
             surname: ""
           }
         });
-
-        // Optionally store user data for auto-login
         localStorage.setItem('username', username);
-        localStorage.setItem('password', password);
-        localStorage.setItem('remember_me', JSON.stringify(true)); // Store "remember me" status
 
         // Call parent component method if provided
-        if (this.props.QUserFromChild) {
-          this.props.QUserFromChild(response.data.user);
+        const login = await axios.post(`${API_URL}/users/login`, { username, password });
+        if (login.data.status.success && this.props.QUserFromChild) {
+          this.props.QUserFromChild(login.data.user);
         }
       } else {
         this.setState({
           status: {
             success: false,
-            msg: "Failed to register user."
+            msg: (response.data.status && response.data.status.msg) || "Failed to register user."
           }
         });
       }
@@ -205,4 +202,4 @@ class SignupView extends React.Component {
   }
 }
 
-export default SignupView;
+export default SignupView;

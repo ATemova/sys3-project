@@ -1,0 +1,40 @@
+BookFlow v1.0.0 delta — unzip over the repo root
+
+ADDED / MODIFIED:
+  A	.github/workflows/ci.yml
+  A	CHANGELOG.md
+  A	LICENSE
+  M	README.md
+  A	RELEASE_NOTES.md
+  A	back-end/.env.example
+  M	back-end/.gitignore
+  M	back-end/db/dbConn.js
+  A	back-end/db/schema.sql
+  M	back-end/index.js
+  M	back-end/package-lock.json
+  M	back-end/package.json
+  M	back-end/routes/novice.js
+  A	back-end/routes/reviews.js
+  M	back-end/routes/upload.js
+  M	back-end/routes/users.js
+  A	back-end/uploads/.gitkeep
+  A	front-end/.env.example
+  M	front-end/.gitignore
+  M	front-end/package-lock.json
+  M	front-end/package.json
+  M	front-end/src/App.css
+  M	front-end/src/App.js
+  M	front-end/src/CustomComponents/LogOutView.js
+  M	front-end/src/CustomComponents/LoginView.js
+  M	front-end/src/CustomComponents/Rating.js
+  M	front-end/src/CustomComponents/SignupView.js
+  M	front-end/src/CustomComponents/home.js
+  M	front-end/src/Utils/Configuration.js
+  M	front-end/src/index.js
+
+DELETED (run the git rm command below):
+  back-end/.env
+  back-end/codesanbox.txt
+  front-end/src/App.test.js
+  back-end/build/  (whole folder)
+  front-end/build/ (whole folder)
